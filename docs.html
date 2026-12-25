@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090e">
+  <title>Developer documentation — KVSecure</title>
+  <meta name="description" content="Set up the kv-secrets 0.4.0 source build, connect Claude Code, check GitHub policy and review calls through the local broker.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="assets/inter.css">
+  <link rel="stylesheet" href="screen.css">
+  <script defer src="interface.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#content">Skip to content</a>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15.5 5V4A1.5 1.5 0 0 0 14 2.5H5A2.5 2.5 0 0 0 2.5 5v9A1.5 1.5 0 0 0 4 15.5h1"/></symbol>
+  <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h8"/></symbol>
+</svg>
+<header class="mast">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="37" height="39">KVSecure</a>
+    <nav aria-label="Main" id="main-nav">
+      <a href="index.html">Overview</a><a href="index.html#workflow">How it works</a>
+      <a href="index.html#security">Security</a><a href="index.html#quickstart">Quickstart</a><a href="index.html#faq">FAQ</a>
+    </nav>
+    <div class="right"><a class="btn docs-link" href="#setup"><svg class="icon"><use href="#terminal"/></svg>Setup</a>
+    <button hidden class="menu" aria-label="Menu" aria-controls="main-nav" aria-expanded="false"><span></span><span></span></button></div>
+  </div>
+</header>
+<main class="wrap guide" id="content">
+  <aside><div class="kicker">Documentation</div>
+    <nav aria-label="On this page">
+      <a href="#install">Install from source</a><a href="#setup">Set up a vault</a>
+      <a href="#requests">Follow a request</a><a href="#approvals">Review a write</a>
+      <a href="#limits">Security limits</a><a href="#commands">CLI reference</a><a href="#support">Contact</a>
+    </nav>
+  </aside>
+  <article class="reader">
+    <div class="kicker">kv-secrets 0.4.0</div>
+    <h1>Developer guide</h1>
+    <p class="dek">Connect Claude Code to GitHub through a local broker. Start with a read, then review what happens when an agent asks to make a change.</p>
+    <section id="install">
+      <h2>Install from source</h2>
+      <p>This guide covers the 0.4.0 source build. You’ll need a trusted checkout of that version, Linux, and Python 3.10–3.13 with <code>venv</code>. An older package may have different commands and security checks.</p>
+      <p>In a Bash terminal at the root of the source checkout, create a fresh virtual environment. Run each line separately.</p>
+      <div class="shell">
+        <div class="command"><code>python3 -m venv ~/.venvs/kv</code></div>
+        <div class="command"><code>source ~/.venvs/kv/bin/activate</code></div>
+        <div class="command"><code>python -m pip install .</code></div>
+        <div class="command"><code>kv --version</code></div>
+      </div>
+      <p>Check for <code>kv 0.4.0</code>. Keep the environment active and move to a new private project directory before creating your vault.</p>
+    </section>
+    <section id="setup">
+      <h2>Set up a vault</h2>
+      <p>Run setup yourself in a terminal you control. Keep your passphrase, recovery key and service token out of the agent’s chat and command history.</p>
+      <div class="shell"><div class="command"><code>kv init --location project --service github</code></div></div>
+      <p>Choose a passphrase, store the recovery key separately, and answer the device-control question. Enter the GitHub token at the hidden prompt. Review the settings before you accept. Two-factor authentication is optional.</p>
+      <div class="note"><strong>Can an agent use the screen, keyboard, mouse or browser?</strong><p>If yes or uncertain, answer accordingly. Protected approval disables local approvals. Setup can save the key but grants no starter routes. Stop here for this example. A separate protected approval channel is unavailable.</p></div>
+      <p>If local approvals are appropriate and you accepted the starter rules, unlock the vault, inspect the rules, then connect the editor.</p>
+      <div class="shell">
+        <div class="command"><code>kv unlock</code></div>
+        <div class="command"><code>kv policy http list github</code></div>
+        <div class="command"><code>kv setup claude-code</code></div>
+      </div>
+      <p>Setup writes the project’s Model Context Protocol (MCP) configuration, a Claude Code pre-tool hook and guidance for the agent. Restart Claude Code. Ask it to use <code>kv_api</code> with these arguments.</p>
+      <pre>{ "provider": "github", "method": "GET", "path": "/user" }</pre>
+      <p>This sends a real authenticated read. A working token can return account details to the agent. GitHub’s starter rules also allow <code>GET /rate_limit</code>. Adding a query or extra caller headers falls outside those starter rules.</p>
+    </section>
+    <section id="requests">
+      <h2>Follow a request</h2>
+      <p>In the <a href="index.html#workflow">interactive demo</a>, the agent wants to create a GitHub issue. The example uses a new vault with locally approved GitHub starter rules. The repo and response are illustrative.</p>
+      <pre>{
+  "provider": "github",
+  "method": "POST",
+  "path": "/repos/acme/demo/issues",
+  "body": { "title": "Fix login" }
+}</pre>
+      <ol>
+        <li><strong>Request.</strong> The editor calls <code>kv_api</code>. In the standard configuration the MCP server forwards the request to the unlocked local service.</li>
+        <li><strong>Broker.</strong> kv resolves GitHub to <code>https://api.github.com</code>. The service holds the unlocked master key in memory and can cache decrypted values.</li>
+        <li><strong>Policy.</strong> Before looking up the token, the broker checks the provider binding, method, path, query and caller headers. A new vault starts with no allowed routes. An older vault with no policy may allow limited built-in reads.</li>
+        <li><strong>Approval.</strong> GitHub’s starter write rule covers POST, PUT, PATCH and DELETE across paths. It requires a one-call permit. The first call prepares a preview and returns instructions for approval and retry. Nothing has been sent to GitHub yet.</li>
+        <li><strong>Execution.</strong> On an unchanged retry with <code>permit_id</code>, the broker verifies and spends the permit just before sending the authenticated request. A failed send still uses the permit. The agent gets the response body with known credential forms filtered out.</li>
+      </ol>
+      <p>A denial under the policy is different from a request for approval. For example, <code>GET /user/repos</code> is outside the starter rules and stops before the approval step.</p>
+    </section>
+    <section id="approvals">
+      <h2>Review a write</h2>
+      <p>When the broker asks for a decision, inspect your approval inbox in your own terminal.</p>
+      <div class="shell"><div class="command"><code>kv approvals watch</code></div></div>
+      <p>Replace <code>REQUEST_ID</code> with the actual request ID. Choose one action. The initial preview is unverified. To approve, enter the passphrase and compare the checked destination and exact body with what you intended. Confirm only if they match. If enabled, two-factor authentication also applies to this write.</p>
+      <dl class="reference">
+        <div><dt><code>kv approvals approve REQUEST_ID</code></dt><dd>Review and sign. At the decision prompt, Enter leaves it waiting, and “n” refuses it.</dd></div>
+        <div><dt><code>kv approvals deny REQUEST_ID</code></dt><dd>Refuse the request.</dd></div>
+      </dl>
+      <p>The terminal check on Linux and macOS requires input and output on the same foreground controlling terminal. Linux additionally verifies the device with <code>TIOCGDEV</code>. Native Windows refuses this check. A terminal check identifies the channel and cannot prove who is operating it. The optional local approval page must also start from a checked terminal.</p>
+    </section>
+    <section id="limits">
+      <h2>Security limits</h2>
+      <h3>Storage and memory</h3>
+      <p>New vaults use a random 256-bit master key. A key derived from your passphrase with scrypt protects the master key. Each secret record and each environment index is encrypted separately with ChaCha20-Poly1305. Configuration can include readable metadata. Keep the vault and recovery material private.</p>
+      <p>The running service needs decrypted material. It may retain values to redact output until the service stops. A compromised machine or an agent controlling your desktop is outside the local approval trust model.</p>
+      <h3>What the agent can see</h3>
+      <p>The default MCP profile exposes status, environments, key names and brokered API calls. The provider receives authentication. Known credential forms are masked in its reply, but other sensitive data and unfamiliar encodings can survive filtering. New passphrase vaults refuse direct MCP vault access.</p>
+      <h3>Local programs and grants</h3>
+      <p>The optional <code>kv_run</code> tool requires the execute profile to be enabled and approved. A program receiving secrets or a capability needs a matching signed grant and a supported Linux bubblewrap sandbox. The service refuses such runs on macOS and Windows.</p>
+      <p>A capability lets a script use the broker within its approved scope. A grant can limit time and calls. A separately approved POST wallet can cover several matching calls. When you grant raw secrets instead, the program gets those values in its environment. Sandboxing and output filtering cannot make untrusted code safe.</p>
+      <p>Saved passes can preserve job counts across a restart. The reminder does not restart a job or renew approval. A fresh run needs a new request.</p>
+      <h3>Editor hooks and unavailable tools</h3>
+      <p>The Claude Code hook can refuse recognized vault access, owner-only commands and reads of files kv tracks from credentialed runs. Glob checks require a compatible ripgrep executable and refuse when they cannot verify a match. Hooks only cover the tool calls that reach them.</p>
+      <p>In 0.4.0, kv refuses SSH and database tools, as well as team and cloud sync commands.</p>
+    </section>
+    <section id="commands">
+      <h2>CLI reference</h2>
+      <dl class="reference">
+        <div><dt><code>kv status</code></dt><dd>Inspect this vault and its local service.</dd></div>
+        <div><dt><code>kv doctor</code></dt><dd>Check the setup and read diagnostics.</dd></div>
+        <div><dt><code>kv guide</code></dt><dd>Print the installed agent instructions.</dd></div>
+        <div><dt><code>kv lock</code></dt><dd>Stop the service when you finish.</dd></div>
+      </dl>
+    </section>
+    <section id="support">
+      <h2>Contact</h2>
+      <p>Send feedback or report a security issue privately to <a href="mailto:support@kvsecure.com">support@kvsecure.com</a>. Include the version, the steps you took and what happened. Leave out credentials, recovery material and private project data.</p>
+    </section>
+  </article>
+</main>
+<footer><div class="wrap"><a href="index.html" class="brand"><img src="assets/mark.svg" width="28" height="30" alt="">KVSecure</a><span>kv-secrets 0.4.0</span><a href="index.html#workflow">Demo</a><a href="#top">Back to top</a></div></footer>
+</body>
+</html>
