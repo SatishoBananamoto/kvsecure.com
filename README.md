@@ -36,13 +36,15 @@ is a frame of this same model, used when scripting or canvas is unavailable.
 ## Claim map for maintainers
 
 Reference revision `31ba4f994a17ca2dafea30245d780091fc9ceb94` of kv-secrets.
-The guide covers the 0.4.0 pre-release. The current PyPI release is 0.3.0.
-Check the package version and public access to the three GitHub destinations
-before launch. While the product repository is private, signed-out visitors
-see a 404. Keep private reporting by email available. Update both footers,
-the quickstart, install section, guide badge and site checks when that changes.
-Do not substitute a package-index
-install until the matching release and its availability have been checked.
+The guide covers the 0.4.0 pre-release. PyPI lists 0.3.0 as withdrawn.
+HTTP 200 confirms that the listing exists. Also check the version and
+`info.yanked` in PyPI's package JSON before describing a release as current.
+PyPI is the only external web destination on the site. Keep support and
+private reports on email. The source repository requires an account with
+access, so the public pages omit links into it. Before a release, verify
+the package version and links signed out. When versions change, update
+both footers, the quickstart, install section, guide badge and site checks.
+Check that the documented build is on PyPI before switching to a package install.
 The HTTP illustration assumes a new project vault in local approval mode,
 a GitHub token with the right access and the accepted starter settings.
 
@@ -69,7 +71,7 @@ The trace is explanatory and abbreviates prompts and response fields.
 ## Assets
 
 Inter is distributed under the SIL Open Font License in `assets/Inter-OFL.txt`.
-Claude, Cursor, GitHub, OpenAI and Windsurf marks come from
+Claude, Cursor, OpenAI and Windsurf marks come from
 [Lobe Icons](https://github.com/lobehub/lobe-icons) under `assets/icons-LICENSE.txt`.
 Editor and service marks identify configuration targets. The site and 3D
 scene use local assets only.

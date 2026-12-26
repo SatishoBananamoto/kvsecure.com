@@ -24,8 +24,11 @@
       <a href="index.html">Overview</a><a href="index.html#workflow">How it works</a>
       <a href="index.html#security">Security</a><a href="index.html#quickstart">Quickstart</a><a href="index.html#faq">FAQ</a>
     </nav>
-    <div class="right"><a class="btn docs-link" href="#setup"><svg class="icon"><use href="#terminal"/></svg>Setup</a>
-    <button hidden class="menu" aria-label="Menu" aria-controls="main-nav" aria-expanded="false"><span></span><span></span></button></div>
+    <div class="right">
+      <a class="package-link" href="https://pypi.org/project/kv-secrets/">PyPI<svg class="icon small" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a class="btn docs-link" href="#setup"><svg class="icon"><use href="#terminal"/></svg>Setup</a>
+      <button hidden class="menu" aria-label="Menu" aria-controls="main-nav" aria-expanded="false"><span></span><span></span></button>
+    </div>
   </div>
 </header>
 <main class="wrap guide" id="content">
@@ -42,7 +45,7 @@
     <p class="dek">Connect Claude Code to GitHub through a local broker. Start with a read, then review what happens when an agent asks to make a change.</p>
     <section id="install">
       <h2>Install from source</h2>
-      <p>The current release is <a href="https://pypi.org/project/kv-secrets/">0.3.0 on PyPI</a>. This guide installs the <strong>kv-secrets 0.4.0 pre-release</strong> from source.</p>
+      <p><a href="https://pypi.org/project/kv-secrets/">0.3.0 on PyPI</a> was withdrawn. This guide installs the <strong>kv-secrets 0.4.0 pre-release</strong> from source.</p>
       <p>You’ll need a trusted checkout of 0.4.0, Linux and Python 3.10–3.13 with <code>venv</code>.</p>
       <p>In a Bash terminal at the root of the source checkout, create a fresh virtual environment. Run each line separately.</p>
       <div class="shell">
@@ -124,8 +127,8 @@
     </section>
     <section id="support">
       <h2>Contact</h2>
-      <p>Send feedback to <a href="mailto:support@kvsecure.com">support@kvsecure.com</a>. If you have repository access, you can also report bugs or request features through <a href="https://github.com/SatishoBananamoto/kv-secrets/issues">GitHub Issues</a>.</p>
-      <p><strong>Report vulnerabilities privately by email.</strong> See the <a href="https://github.com/SatishoBananamoto/kv-secrets/blob/main/SECURITY.md">Security Policy</a> for reporting instructions. Keep credentials, recovery material and private project data out of your report.</p>
+      <p>Send feedback, bug reports or private security reports to <a href="mailto:support@kvsecure.com">support@kvsecure.com</a>.</p>
+      <p>Include your kv-secrets version, what you did and what happened. Leave out credentials, recovery material and private project data.</p>
     </section>
   </article>
 </main>
@@ -134,18 +137,9 @@
     <div class="footer-brand">
       <a href="index.html" class="brand"><img src="assets/mark.svg" width="28" height="30" alt="">KVSecure</a>
       <span>kv-secrets 0.4.0 pre-release</span>
-      <span>Public release · <a href="https://pypi.org/project/kv-secrets/">0.3.0 on PyPI</a></span>
+      <span><a href="https://pypi.org/project/kv-secrets/">0.3.0 on PyPI</a> · Withdrawn</span>
     </div>
-    <div class="footer-links">
-      <nav aria-label="Project links">
-        <a href="https://github.com/SatishoBananamoto/kv-secrets">GitHub</a>
-        <a href="https://pypi.org/project/kv-secrets/">PyPI</a>
-        <a href="https://github.com/SatishoBananamoto/kv-secrets/blob/main/SECURITY.md">Security Policy</a>
-        <a href="https://github.com/SatishoBananamoto/kv-secrets/issues">GitHub Issues</a>
-      </nav>
-      <p>GitHub links require repository access.</p>
-      <nav aria-label="Site links"><a href="index.html#workflow">Demo</a><a href="#support">Contact</a><a href="#top">Back to top</a></nav>
-    </div>
+    <nav class="footer-links" aria-label="Site links"><a href="index.html#workflow">Demo</a><a href="#support">Contact</a><a href="#top">Back to top</a></nav>
   </div>
 </footer>
 </body>

@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 def check_layout(page, width):
     failures = page.evaluate('''() => {
-        const items = [...document.querySelectorAll('h1, h2, h3, .btn, p, dt, dd, .trace, .shell, pre, summary, .logos span, .steps li, .reader, .github-link, .release-badge, footer .wrap, footer a, .bar nav a')];
+        const items = [...document.querySelectorAll('h1, h2, h3, .btn, p, dt, dd, .trace, .shell, pre, summary, .logos span, .steps li, .reader, .package-link, .release-badge, footer .wrap, footer a, .bar nav a')];
         return items.filter(el => {
             const r = el.getBoundingClientRect();
             // Connecting lines intentionally bridge steps. Check only the visible label there.
@@ -36,24 +36,24 @@ def check_layout(page, width):
 
 
 def check_resources(page, home):
-    repo = 'https://github.com/SatishoBananamoto/kv-secrets'
     package = 'https://pypi.org/project/kv-secrets/'
-    issues, policy = repo+'/issues', repo+'/blob/main/SECURITY.md'
-    for url in (repo, package, issues, policy):
-        assert page.locator(f'footer a[href="{url}"]').first.is_visible(), url
+    email = 'mailto:support@kvsecure.com'
+    links = page.locator('a[href]').evaluate_all(
+        """anchors => anchors.filter(a => a.origin !== location.origin)
+           .map(a => a.href)""")
+    assert set(links) == ({package} if home else {package, email}), links
+    header = page.locator('header').get_by_role('link', name='PyPI', exact=True)
+    assert header.get_attribute('href') == package
+    header.click(trial=True)
     for location in ('footer', '#quickstart' if home else '#install'):
-        region=page.locator(location)
-        assert 'kv-secrets 0.4.0 pre-release' in region.inner_text()
-        assert region.get_by_role('link',name='0.3.0 on PyPI').get_attribute('href')==package
-    if home:
-        github=page.locator('header').get_by_role('link',name='GitHub',exact=True)
-        assert github.get_attribute('href')==repo
-        github.click(trial=True)
-        assert page.locator('header img[alt=""]').last.evaluate('img=>img.complete && img.naturalWidth>0')
-    else:
-        assert page.locator('.reader > .release-badge').inner_text()=='kv-secrets 0.4.0 pre-release'
-        for url in (issues, policy, 'mailto:support@kvsecure.com'):
-            assert page.locator(f'#support a[href="{url}"]').is_visible()
+        region = page.locator(location)
+        text = region.inner_text()
+        assert 'kv-secrets 0.4.0 pre-release' in text and 'withdrawn' in text.lower()
+        release = region.get_by_role('link', name='0.3.0 on PyPI')
+        assert release.is_visible() and release.get_attribute('href') == package
+    if not home:
+        assert page.locator('.reader > .release-badge').inner_text() == 'kv-secrets 0.4.0 pre-release'
+        assert page.locator(f'#support a[href="{email}"]').is_visible()
 
 
 def check_demo(page):
@@ -181,11 +181,17 @@ def check(port,out,render):
             initial=page.evaluate("document.querySelector('canvas').toDataURL().slice(-2000)")
             page.wait_for_timeout(300)
             assert page.evaluate("document.querySelector('canvas').toDataURL().slice(-2000)")==initial
-            for width in (320,360,375,412,600,760,761,768,820,900,901,912,980,981,1024,1081,1120,1121,1200,1280,1600,1920):
+            widths = (320,360,365,366,375,412,600,760,761,768,820,900,901,912,980,981,1024,1081,1120,1121,1200,1280,1600,1920)
+            for width in widths:
                 page.set_viewport_size({'width':width,'height':820})
                 check_layout(page,width)
                 if width==768:
                     page.screenshot(path=out/'tablet.png')
+            page.goto(base+'docs.html')
+            page.evaluate('document.fonts.ready')
+            for width in widths:
+                page.set_viewport_size({'width':width,'height':820})
+                check_layout(page,width)
             for old,new in [('guide.html','docs.html'),('faq.html','index.html#faq'),('feedback.html','docs.html#support')]:
                 page.goto(base+old)
                 page.wait_for_url('**/'+new)

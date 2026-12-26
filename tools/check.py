@@ -6,12 +6,8 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 from preview import PAGES, ROOT, PUBLIC
 
-GITHUB = 'https://github.com/SatishoBananamoto/kv-secrets'
-ISSUES = GITHUB + '/issues'
-SECURITY = GITHUB + '/blob/main/SECURITY.md'
 PYPI = 'https://pypi.org/project/kv-secrets/'
 EMAIL = 'mailto:support@kvsecure.com'
-DESTINATIONS = {GITHUB, ISSUES, SECURITY, PYPI}
 REGIONS = {'header', 'footer', 'section'}
 
 
@@ -39,7 +35,7 @@ class Page(HTMLParser):
         for attr in ('href', 'src', 'poster'):
             if attr in attrs:
                 link = attrs[attr]
-                if tag == 'a' and attr == 'href' and link in DESTINATIONS | {EMAIL}:
+                if tag == 'a' and attr == 'href' and link in {PYPI, EMAIL}:
                     for region in self.regions:
                         self.outbound[region].add(link)
                 else:
@@ -62,16 +58,16 @@ class Page(HTMLParser):
         text = ' '.join(''.join(self.text[region]).split())
         for marker in ('kv-secrets 0.4.0 pre-release', '0.3.0 on PyPI'):
             assert marker in text, (self.name, region, 'missing', marker)
+        assert 'withdrawn' in text.lower(), (self.name, region, 'missing release status')
 
 
 def main():
     pages = {name: Page(name) for name in PAGES}
     home, docs = pages['index.html'], pages['docs.html']
     for page in (home, docs):
-        page.require_links('footer', DESTINATIONS)
+        page.require_links('header', {PYPI})
         page.check_versions('footer')
-    home.require_links('header', {GITHUB})
-    docs.require_links('#support', {ISSUES, SECURITY, EMAIL})
+    docs.require_links('#support', {EMAIL})
     home.check_versions('#quickstart')
     docs.check_versions('#install')
     assets = {str(p.relative_to(ROOT)) for p in (ROOT/'assets').iterdir() if p.is_file()}
