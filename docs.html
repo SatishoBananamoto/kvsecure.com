@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08090e">
   <title>Developer documentation — KVSecure</title>
-  <meta name="description" content="Set up the kv-secrets 0.4.0 source build, connect Claude Code, check GitHub policy and review calls through the local broker.">
+  <meta name="description" content="Set up the kv-secrets 0.4.0 pre-release, connect Claude Code, check GitHub policy and review calls through the local broker.">
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="assets/inter.css">
   <link rel="stylesheet" href="screen.css">
@@ -37,12 +37,13 @@
     </nav>
   </aside>
   <article class="reader">
-    <div class="kicker">kv-secrets 0.4.0</div>
+    <span class="release-badge">kv-secrets 0.4.0 pre-release</span>
     <h1>Developer guide</h1>
     <p class="dek">Connect Claude Code to GitHub through a local broker. Start with a read, then review what happens when an agent asks to make a change.</p>
     <section id="install">
       <h2>Install from source</h2>
-      <p>This guide covers the 0.4.0 source build. You’ll need a trusted checkout of that version, Linux, and Python 3.10–3.13 with <code>venv</code>. An older package may have different commands and security checks.</p>
+      <p>The current release is <a href="https://pypi.org/project/kv-secrets/">0.3.0 on PyPI</a>. This guide installs the <strong>kv-secrets 0.4.0 pre-release</strong> from source.</p>
+      <p>You’ll need a trusted checkout of 0.4.0, Linux and Python 3.10–3.13 with <code>venv</code>.</p>
       <p>In a Bash terminal at the root of the source checkout, create a fresh virtual environment. Run each line separately.</p>
       <div class="shell">
         <div class="command"><code>python3 -m venv ~/.venvs/kv</code></div>
@@ -123,10 +124,29 @@
     </section>
     <section id="support">
       <h2>Contact</h2>
-      <p>Send feedback or report a security issue privately to <a href="mailto:support@kvsecure.com">support@kvsecure.com</a>. Include the version, the steps you took and what happened. Leave out credentials, recovery material and private project data.</p>
+      <p>Send feedback to <a href="mailto:support@kvsecure.com">support@kvsecure.com</a>. If you have repository access, you can also report bugs or request features through <a href="https://github.com/SatishoBananamoto/kv-secrets/issues">GitHub Issues</a>.</p>
+      <p><strong>Report vulnerabilities privately by email.</strong> See the <a href="https://github.com/SatishoBananamoto/kv-secrets/blob/main/SECURITY.md">Security Policy</a> for reporting instructions. Keep credentials, recovery material and private project data out of your report.</p>
     </section>
   </article>
 </main>
-<footer><div class="wrap"><a href="index.html" class="brand"><img src="assets/mark.svg" width="28" height="30" alt="">KVSecure</a><span>kv-secrets 0.4.0</span><a href="index.html#workflow">Demo</a><a href="#top">Back to top</a></div></footer>
+<footer>
+  <div class="wrap">
+    <div class="footer-brand">
+      <a href="index.html" class="brand"><img src="assets/mark.svg" width="28" height="30" alt="">KVSecure</a>
+      <span>kv-secrets 0.4.0 pre-release</span>
+      <span>Public release · <a href="https://pypi.org/project/kv-secrets/">0.3.0 on PyPI</a></span>
+    </div>
+    <div class="footer-links">
+      <nav aria-label="Project links">
+        <a href="https://github.com/SatishoBananamoto/kv-secrets">GitHub</a>
+        <a href="https://pypi.org/project/kv-secrets/">PyPI</a>
+        <a href="https://github.com/SatishoBananamoto/kv-secrets/blob/main/SECURITY.md">Security Policy</a>
+        <a href="https://github.com/SatishoBananamoto/kv-secrets/issues">GitHub Issues</a>
+      </nav>
+      <p>GitHub links require repository access.</p>
+      <nav aria-label="Site links"><a href="index.html#workflow">Demo</a><a href="#support">Contact</a><a href="#top">Back to top</a></nav>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

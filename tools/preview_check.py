@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 def check_layout(page, width):
     failures = page.evaluate('''() => {
-        const items = [...document.querySelectorAll('h1, h2, h3, .btn, p, dt, dd, .trace, .shell, pre, summary, .logos span, .steps li, .reader')];
+        const items = [...document.querySelectorAll('h1, h2, h3, .btn, p, dt, dd, .trace, .shell, pre, summary, .logos span, .steps li, .reader, .github-link, .release-badge, footer .wrap, footer a, .bar nav a')];
         return items.filter(el => {
             const r = el.getBoundingClientRect();
             // Connecting lines intentionally bridge steps. Check only the visible label there.
@@ -29,6 +29,31 @@ def check_layout(page, width):
     }''')
     assert not failures, (width, failures)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+    assert page.evaluate('''() => {
+        const header = [...document.querySelectorAll('.bar > *')].map(el => el.getBoundingClientRect()).filter(r=>r.width);
+        return header.every((r,i) => i===0 || r.left >= header[i-1].right);
+    }'''), ('header overlap',width)
+
+
+def check_resources(page, home):
+    repo = 'https://github.com/SatishoBananamoto/kv-secrets'
+    package = 'https://pypi.org/project/kv-secrets/'
+    issues, policy = repo+'/issues', repo+'/blob/main/SECURITY.md'
+    for url in (repo, package, issues, policy):
+        assert page.locator(f'footer a[href="{url}"]').first.is_visible(), url
+    for location in ('footer', '#quickstart' if home else '#install'):
+        region=page.locator(location)
+        assert 'kv-secrets 0.4.0 pre-release' in region.inner_text()
+        assert region.get_by_role('link',name='0.3.0 on PyPI').get_attribute('href')==package
+    if home:
+        github=page.locator('header').get_by_role('link',name='GitHub',exact=True)
+        assert github.get_attribute('href')==repo
+        github.click(trial=True)
+        assert page.locator('header img[alt=""]').last.evaluate('img=>img.complete && img.naturalWidth>0')
+    else:
+        assert page.locator('.reader > .release-badge').inner_text()=='kv-secrets 0.4.0 pre-release'
+        for url in (issues, policy, 'mailto:support@kvsecure.com'):
+            assert page.locator(f'#support a[href="{url}"]').is_visible()
 
 
 def check_demo(page):
@@ -96,6 +121,7 @@ def check(port,out,render):
                 mobile = name=='mobile'
                 page=visit(w,h,has_touch=mobile,is_mobile=mobile)
                 check_layout(page,w)
+                check_resources(page,True)
                 assert page.locator('#motion').is_visible()
                 page.screenshot(path=out/(name+'.png'))
                 page.locator('#motion').click()
@@ -132,6 +158,8 @@ def check(port,out,render):
                 page.locator('.demo').scroll_into_view_if_needed()
                 page.locator('.demo').screenshot(path=out/(name+'-demo.png'))
                 check_demo(page)
+                page.locator('#quickstart').screenshot(path=out/(name+'-quickstart.png'))
+                page.locator('footer').screenshot(path=out/(name+'-footer.png'))
                 page.locator('summary').nth(1).click()
                 assert page.locator('details[open] p').is_visible()
                 page.locator('.command .copy').first.click()
@@ -140,7 +168,11 @@ def check(port,out,render):
                 page.wait_for_url('**/docs.html')
                 page.evaluate('document.fonts.ready')
                 check_layout(page,w)
+                check_resources(page,False)
                 page.screenshot(path=out/(name+'-docs.png'))
+                page.evaluate("document.documentElement.style.scrollBehavior='auto'")
+                page.locator('#support').screenshot(path=out/(name+'-support.png'))
+                page.locator('footer').screenshot(path=out/(name+'-docs-footer.png'))
                 page.close()
                 print(name,'layout, controls, three permit paths, FAQ, copy and docs passed',flush=True)
 
@@ -149,7 +181,7 @@ def check(port,out,render):
             initial=page.evaluate("document.querySelector('canvas').toDataURL().slice(-2000)")
             page.wait_for_timeout(300)
             assert page.evaluate("document.querySelector('canvas').toDataURL().slice(-2000)")==initial
-            for width in (320,360,375,412,600,760,768,820,912,1024,1200,1280,1600,1920):
+            for width in (320,360,375,412,600,760,761,768,820,900,901,912,980,981,1024,1081,1120,1121,1200,1280,1600,1920):
                 page.set_viewport_size({'width':width,'height':820})
                 check_layout(page,width)
                 if width==768:

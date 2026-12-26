@@ -30,6 +30,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible,canvas:focus-visible{
 .btn.primary .icon{stroke-width:2.2}
 .docs-link{font-size:.92rem;height:2.48rem;padding:0 1rem;gap:.55rem;border-radius:.55rem;border-color:#ffffff29;font-weight:500}
 .docs-link .icon{height:1.05rem;width:1.05rem}
+.right{gap:1.3rem}
+.github-link{display:inline-flex;align-items:center;justify-content:center;gap:.48rem;min-height:2.6rem;font-size:.92rem;font-weight:510;color:#d5d6de}
+.github-link img{filter:invert(1);opacity:.9}
+.github-link:hover{color:white}
+.github-link:hover img{opacity:1}
 .menu{display:none}
 .hero{overflow:hidden;position:relative;background:radial-gradient(ellipse at 77% 58%,#1a133739,transparent 51%),var(--bg)}
 .opening{min-height:clamp(36rem,46vw,45rem);position:relative;display:flex;align-items:center}
@@ -122,11 +127,29 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:'+';position:absolute;right:.3rem;top:50%;transform:translateY(-50%);font-weight:340;font-size:1.5rem;color:var(--violet)}
 details[open] summary::after{content:'−'}
 details p{padding-bottom:1.5rem}
-footer .wrap{gap:2.25rem;padding-block:2.5rem;color:var(--muted);font-size:.92rem}
-footer span{margin-right:auto;font-family:var(--mono)}
+footer .wrap{justify-content:space-between;gap:2rem;padding-block:2.5rem;color:var(--soft);font-size:.92rem}
+.footer-brand,.footer-links{display:grid;gap:.55rem}
+.footer-brand{justify-items:start}
+.footer-brand span:first-of-type{margin-top:.32rem;color:#d6c9ff;font:500 .85rem/1.5 var(--mono)}
+.footer-brand span:last-child,.footer-links p{font-size:.875rem;color:var(--muted)}
+.footer-brand span a,.start p a{color:var(--violet);text-decoration:underline;text-underline-offset:.2rem}
+.start p a:hover{color:white}
+.release-badge{display:inline-block;padding:.3rem .68rem;font:500 .85rem/1.5 var(--mono);color:#cebbff;background:#9c74ff14;border:1px solid #ab89ff47;border-radius:.42rem}
+.start .release-badge{margin-top:1.4rem}
+.start>div:first-child p{margin-top:1rem}
+.footer-links{justify-items:end}
+.footer-links nav{display:flex;gap:1.6rem;flex-wrap:wrap}
+.footer-links nav:first-child{color:#e5e4ed;font-weight:500}
+.footer-links nav+ p{margin-bottom:.5rem}
 footer .brand{color:white;font-size:1.2rem}
 footer .brand img{width:1.6rem;height:1.7rem}
 @media(min-width:1700px){.assembly{width:95%;left:30%}}
+@media(max-width:1120px){
+  .github-link span{display:none}
+  .github-link{width:2.6rem}
+  .right{gap:.55rem}
+  .footer-links nav{gap:1.1rem}
+}
 @media(max-width:1080px){
   :root{--bar:4.8rem}
   .wrap{width:89%}
@@ -167,7 +190,7 @@ footer .brand img{width:1.6rem;height:1.7rem}
   .brand img{width:1.77rem;height:1.94rem}
   .brand{font-size:1.27rem;gap:.48rem}
   .docs-link{height:2.24rem;padding-inline:.76rem;font-size:.87rem}
-  .right{gap:.8rem}
+  .right{gap:.5rem}
   .bar nav{position:absolute;left:-6.82%;right:-6.82%;top:100%;display:none;transform:none;flex-direction:column;align-items:stretch;gap:0;height:auto;padding:1rem 6.82%;background:#0c0d14;box-shadow:0 1rem 2rem #0007;border-block:1px solid var(--line)}
   .bar nav.open{display:flex}
   .bar nav a{font-size:1rem;min-height:3.15rem}
@@ -205,9 +228,14 @@ footer .brand img{width:1.6rem;height:1.7rem}
   .copy{right:.42rem}
   .shell-title span{font-size:.77rem}
   .facts dt,summary{font-size:1.1rem}
-  footer .wrap{display:grid;grid-template-columns:auto auto;gap:1.5rem;justify-content:space-between}
-  footer .wrap>*:nth-child(even){text-align:right}
-  footer span{margin:0}
+  footer .wrap{display:grid;gap:1.8rem}
+  .footer-links{justify-items:start}
+  .footer-links nav{gap:.8rem 1.25rem}
+  .footer-links nav:first-child{display:grid;grid-template-columns:auto auto;column-gap:2.1rem}
+  .footer-links nav:last-child{gap:.7rem 1rem}
+  .footer-links p{font-size:.82rem}
+  .release-badge{font-size:.79rem}
+  .footer-brand span:first-of-type{font-size:.81rem}
 }
 @media(max-width:480px){
   .logos{gap:1.25rem 1.35rem;width:95%}
@@ -231,6 +259,8 @@ footer .brand img{width:1.6rem;height:1.7rem}
   .logos .caption{display:flex}
   .logos>span{min-width:34%}
   .brand{font-size:1.17rem}
+  .right{gap:.12rem}
+  .docs-link{padding-inline:.55rem}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -303,5 +333,5 @@ footer .brand img{width:1.6rem;height:1.7rem}
   .bar:has(.menu[hidden]) nav a{min-height:2rem;font-size:.85rem}
 }
 @media(min-width:761px) and (max-width:980px){
-  .bar nav{position:static;transform:none;gap:1.2rem}
+  .bar nav{position:static;transform:none;gap:clamp(.8rem,1.9vw,1.2rem)}
 }
